@@ -27,17 +27,14 @@ trait Factorial {
 
 impl Factorial for u8 {
     fn factorial(self) -> Result<i128, ParseError> {
-        let limit = 8_683_317_618_811_886_000_000_000_000_000_000_000; // 33!
+        let limit = 34;
         match self {
             0 => Ok(1i128),
-            // n if n >= 3 => Err(ParseError::OverflowMultiply(n.to_string())),
-            n => Ok(i128::from(n) * {
-                let fac = (n - 1).factorial()?;
-                if fac >= limit {
-                    return Err(ParseError::ToBigFactorial(n as usize, fac.to_string()));
-                }
-                fac
-            }),
+            n if n >= limit => Err(ParseError::TooBigFactorial(
+                n as usize,
+                (n - 1).factorial()?.to_string(),
+            )),
+            n => Ok(i128::from(n) * ((n - 1).factorial()?)),
         }
     }
 }
@@ -187,11 +184,16 @@ mod tests {
 
     #[test]
     fn factorials() {
-        // i64
+        // u8
         assert_matches!(0.factorial(), Ok(1));
         assert_matches!(1.factorial(), Ok(1));
         assert_matches!(4.factorial(), Ok(24));
         assert_matches!(10.factorial(), Ok(3_628_800));
+        assert_matches!(
+            33.factorial(),
+            Ok(8_683_317_618_811_886_495_518_194_401_280_000_000)
+        );
+        assert_matches!(34.factorial(), Err(ParseError::TooBigFactorial(34, _)));
 
         // f64
         assert_matches!(f64_factorial(0.0), Ok(1.0));

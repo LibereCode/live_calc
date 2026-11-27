@@ -60,7 +60,7 @@ pub enum ParseError {
     NonFinite,
     // new
     BadFactorial(String),
-    ToBigFactorial(usize, String),
+    TooBigFactorial(usize, String),
 }
 
 impl fmt::Display for ParseError {
@@ -82,7 +82,7 @@ impl fmt::Display for ParseError {
             ParseError::BadFactorial(s) => {
                 write!(f, "bad factorial with number '{s}'")
             }
-            ParseError::ToBigFactorial(i, s) => {
+            ParseError::TooBigFactorial(i, s) => {
                 write!(f, "attempted too big factorial '{i}', ({i} - 1)! = {s}")
             }
         }
