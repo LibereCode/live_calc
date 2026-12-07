@@ -7,6 +7,7 @@
 }:
 let
   indent_size = 4;
+  git_root = config.git.root;
 in
 {
 
@@ -41,25 +42,14 @@ in
     ];
   };
 
-  # https://devenv.sh/services/
-  # services.postgres.enable = true;
-
-  # https://devenv.sh/basics/
-  env.GREET = "devenv";
-  # https://devenv.sh/scripts/
-  scripts.hello.exec = ''
-    echo hello from $GREET
-  '';
-  # https://devenv.sh/basics/
-  enterShell = ''
-    hello         # Run scripts directly
-    git --version # Use packages
-  '';
-  # https://devenv.sh/tests/
-  enterTest = ''
-    echo "Running tests"
-    git --version | grep --color=auto "${pkgs.git.version}"
-  '';
+  scripts = {
+    generate_man.exec = ''
+      mkdir -p ${git_root}/share/doc && \
+      cargo build && \
+      ${lib.getExe pkgs.help2man} ${git_root}/target/debug/live_calc > ${git_root}/share/doc/live_calc.man && \
+      man --local-file ${git_root}/share/doc/live_calc.man
+    '';
+  };
 
   # https://devenv.sh/processes/
   processes = {

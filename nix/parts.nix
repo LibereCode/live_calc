@@ -8,7 +8,7 @@
   ];
 
   imports = [
-    ./packages
+    ./package.nix
 
     ./crane.nix
   ];

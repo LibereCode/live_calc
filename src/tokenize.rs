@@ -50,16 +50,19 @@ impl TokensToString for Vec<Token> {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum ParseError {
+    // (character, position)
     UnexpectedChar(char, usize),
     InvalidNumber(String),
+    // (token, position)
     UnexpectedToken(String, usize),
     UnexpectedEnd,
     DivisionByZero,
     NonFinite,
     // new
     BadFactorial(String),
+    // (number, result)
     TooBigFactorial(usize, String),
 }
 

@@ -4,7 +4,7 @@
 //! This `f64` is basically the result of the `Expr` $ equation $.
 //!
 //! # TODO:
-//! - [ ] **Factorial** $ a! $
+//! - [x] **Factorial** $ a! $
 //! - [ ] **Vectors** $ \[a,b,...\] $
 //!   Will initially just do a **vec2**
 //!     - [ ] _Vector_ **scalar multiplication** $ a * \[b,c,...\] $
@@ -115,7 +115,7 @@ impl EvalParse for Parser {
 /// ---------- Tests ----------
 #[cfg(test)]
 mod tests {
-    use std::assert_matches;
+    // use std::assert_matches;
 
     use crate::tokenize::tokenize;
 
@@ -154,19 +154,25 @@ mod tests {
 
     #[test]
     fn syntax_errors() {
-        assert_matches!(evaluate(""), Err(ParseError::UnexpectedEnd));
-        assert_matches!(evaluate("(1 + 2"), Err(ParseError::UnexpectedEnd));
-        assert_matches!(evaluate("1 2"), Err(ParseError::UnexpectedToken(_, _)));
-        assert_matches!(evaluate("3 $ 4"), Err(ParseError::UnexpectedChar('$', _)));
-        assert_matches!(evaluate("1.2.3"), Err(ParseError::InvalidNumber(_)));
+        assert_eq!(evaluate("(1 + 2"), Err(ParseError::UnexpectedEnd));
+        assert_eq!(evaluate(""), Err(ParseError::UnexpectedEnd));
+        assert_eq!(
+            evaluate("1 2"),
+            Err(ParseError::UnexpectedToken("2".to_string(), 1))
+        );
+        assert_eq!(evaluate("3 $ 4"), Err(ParseError::UnexpectedChar('$', 2)));
+        assert_eq!(
+            evaluate("1.2.3"),
+            Err(ParseError::InvalidNumber("1.2.3".to_string()))
+        );
     }
 
     #[test]
     fn math_errors() {
-        assert_matches!(evaluate("4 / (2 - 2)"), Err(ParseError::DivisionByZero));
-        assert_matches!(evaluate("0 ^ -1"), Err(ParseError::DivisionByZero));
-        assert_matches!(evaluate("(-8) ^ 0.5"), Err(ParseError::NonFinite));
-        assert_matches!(evaluate("10 ^ 400"), Err(ParseError::NonFinite));
+        assert_eq!(evaluate("4 / (2 - 2)"), Err(ParseError::DivisionByZero));
+        assert_eq!(evaluate("0 ^ -1"), Err(ParseError::DivisionByZero));
+        assert_eq!(evaluate("(-8) ^ 0.5"), Err(ParseError::NonFinite));
+        assert_eq!(evaluate("10 ^ 400"), Err(ParseError::NonFinite));
     }
 
     #[test]
@@ -185,20 +191,26 @@ mod tests {
     #[test]
     fn factorials() {
         // u8
-        assert_matches!(0.factorial(), Ok(1));
-        assert_matches!(1.factorial(), Ok(1));
-        assert_matches!(4.factorial(), Ok(24));
-        assert_matches!(10.factorial(), Ok(3_628_800));
-        assert_matches!(
+        assert_eq!(0.factorial(), Ok(1));
+        assert_eq!(1.factorial(), Ok(1));
+        assert_eq!(4.factorial(), Ok(24));
+        assert_eq!(10.factorial(), Ok(3_628_800));
+        assert_eq!(
             33.factorial(),
             Ok(8_683_317_618_811_886_495_518_194_401_280_000_000)
         );
-        assert_matches!(34.factorial(), Err(ParseError::TooBigFactorial(34, _)));
+        assert_eq!(
+            34.factorial(),
+            Err(ParseError::TooBigFactorial(
+                34,
+                "8683317618811886495518194401280000000".to_string()
+            ))
+        );
 
         // f64
-        assert_matches!(f64_factorial(0.0), Ok(1.0));
-        assert_matches!(f64_factorial(1.0), Ok(1.0));
-        assert_matches!(f64_factorial(3.0), Ok(6.0));
-        assert_matches!(f64_factorial(7.0), Ok(5_040.0));
+        assert_eq!(f64_factorial(0.0), Ok(1.0));
+        assert_eq!(f64_factorial(1.0), Ok(1.0));
+        assert_eq!(f64_factorial(3.0), Ok(6.0));
+        assert_eq!(f64_factorial(7.0), Ok(5_040.0));
     }
 }

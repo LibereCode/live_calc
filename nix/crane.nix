@@ -37,6 +37,10 @@
           # Additional environment variables or build phases/hooks can be set
           # here *without* rebuilding all dependency crates
           # MY_CUSTOM_VAR = "some value";
+
+          src = self;
+          # install -D --mode=644 "${../share/doc/live_calc.man}" "$out/share/man/man1/live_calc.1"
+          postInstall = ''install -D --mode=644 "$src/share/doc/live_calc.man" "$out/share/man/man1/live_calc.1"'';
         }
       );
     in
